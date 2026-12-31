@@ -3,12 +3,12 @@ on:
   release:
     types: created
 
+permissions:
+  contents: read
+
 jobs:
-  build_and_publish:
+  build:
     runs-on: ubuntu-latest
-    permissions:
-      # IMPORTANT: this permission is mandatory for Trusted Publishing
-      id-token: write
     steps:
       - name: Clone
         uses: actions/checkout@v4
@@ -58,8 +58,26 @@ jobs:
           uv pip install --python .wheel-venv/bin/python dist/*.whl
           cd "$(mktemp -d)"
           "$GITHUB_WORKSPACE/.wheel-venv/bin/python" -c "import {{cookiecutter.app_name}}"
-      
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distributions
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      # IMPORTANT: this permission is mandatory for Trusted Publishing
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distributions
+          path: dist
+
       - name: Publish package to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist/

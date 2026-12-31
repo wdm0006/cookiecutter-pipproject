@@ -2,6 +2,9 @@ name: "Pull Request Docs Check"
 on:
 - pull_request
 
+permissions:
+  contents: read
+
 jobs:
   docs:
     runs-on: ubuntu-latest
@@ -15,13 +18,13 @@ jobs:
         python-version: '3.14'
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v5
+      uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
     
     - name: Install Dependencies
       run: |
         uv pip install --system -e ".[dev]"
     
     - name: Build Docs
-      uses: ammaraskar/sphinx-action@8.2.3
+      uses: ammaraskar/sphinx-action@54e52bfb642e9b60ea5b6bcb05fe3f74b40d290a # 8.2.3
       with:
         docs-folder: "docs/"
